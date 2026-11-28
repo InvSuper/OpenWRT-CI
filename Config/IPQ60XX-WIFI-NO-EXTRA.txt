@@ -4,173 +4,177 @@
 
 # ==================== 禁用其余WIFI用户态组件 ====================
 # ath/ath11k驱动及固件已在IPQ60XX-WIFI-NO.txt中统一禁用
-CONFIG_PACKAGE_wpad-openssl=n
-CONFIG_PACKAGE_wpad-basic-mbedtls=n
-CONFIG_PACKAGE_wpad-basic-wolfssl=n
-CONFIG_PACKAGE_wpad-wolfssl=n
-CONFIG_PACKAGE_hostapd-common=n
+CONFIG_PACKAGE_wpad-openssl=n                        # 完整版WPA认证组件
+CONFIG_PACKAGE_wpad-basic-mbedtls=n                  # mbedtls精简版WPA认证
+CONFIG_PACKAGE_wpad-basic-wolfssl=n                  # wolfssl精简版WPA认证
+CONFIG_PACKAGE_wpad-wolfssl=n                        # wolfssl完整版WPA认证
+CONFIG_PACKAGE_hostapd-common=n                      # 热点公共组件
 
 # ==================== USB配置（按OpenWrt-APK最新源码，不启用） ====================
 # GENERAL.txt默认启用USB，此处全部关闭，不包含USB存储支持
-CONFIG_PACKAGE_kmod-usb-core=n
-CONFIG_PACKAGE_kmod-usb-dwc3=n
-CONFIG_PACKAGE_kmod-usb-dwc3-qcom=n
-CONFIG_PACKAGE_kmod-usb-storage=n
-CONFIG_PACKAGE_kmod-usb-storage-extras=n
-CONFIG_PACKAGE_kmod-usb-storage-uas=n
-CONFIG_PACKAGE_automount=n
+CONFIG_PACKAGE_kmod-usb-core=n                       # USB核心驱动
+CONFIG_PACKAGE_kmod-usb-dwc3=n                       # DWC3 USB控制器驱动
+CONFIG_PACKAGE_kmod-usb-dwc3-qcom=n                  # 高通DWC3 USB控制器驱动
+CONFIG_PACKAGE_kmod-usb-storage=n                    # USB存储设备支持
+CONFIG_PACKAGE_kmod-usb-storage-extras=n             # USB存储扩展驱动
+CONFIG_PACKAGE_kmod-usb-storage-uas=n                # USB UASP高速存储
+CONFIG_PACKAGE_automount=n                           # USB设备自动挂载
 # USB控制器、音频、网卡及用户态工具
-CONFIG_PACKAGE_kmod-usb2=n
-CONFIG_PACKAGE_kmod-usb3=n
-CONFIG_PACKAGE_kmod-usb-ehci=n
-CONFIG_PACKAGE_kmod-usb-ohci=n
-CONFIG_PACKAGE_kmod-usb-uhci=n
-CONFIG_PACKAGE_kmod-usb-xhci=n
-CONFIG_PACKAGE_kmod-usb-audio=n
-CONFIG_PACKAGE_kmod-usb-net=n
-CONFIG_PACKAGE_kmod-usb-net-asix=n
-CONFIG_PACKAGE_kmod-usb-net-asix-ax88179=n
-CONFIG_PACKAGE_kmod-usb-net-cdc-eem=n
-CONFIG_PACKAGE_kmod-usb-net-cdc-ether=n
-CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=n
-CONFIG_PACKAGE_kmod-usb-net-cdc-ncm=n
-CONFIG_PACKAGE_kmod-usb-net-cdc-subset=n
-CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm=n
-CONFIG_PACKAGE_kmod-usb-net-ipheth=n
-CONFIG_PACKAGE_kmod-usb-net-rndis=n
-CONFIG_PACKAGE_kmod-usb-net-rtl8150=n
-CONFIG_PACKAGE_kmod-usb-net-rtl8152=n
-CONFIG_PACKAGE_kmod-usb-net-sierrawireless=n
-CONFIG_PACKAGE_usb-modeswitch=n
-CONFIG_PACKAGE_usbmuxd=n
-CONFIG_PACKAGE_usbutils=n
-CONFIG_PACKAGE_libimobiledevice=n
+CONFIG_PACKAGE_kmod-usb2=n                           # USB 2.0控制器
+CONFIG_PACKAGE_kmod-usb3=n                           # USB 3.0控制器
+CONFIG_PACKAGE_kmod-usb-ehci=n                       # EHCI高速USB控制器
+CONFIG_PACKAGE_kmod-usb-ohci=n                       # OHCI USB控制器
+CONFIG_PACKAGE_kmod-usb-uhci=n                       # UHCI USB控制器
+CONFIG_PACKAGE_kmod-usb-xhci=n                       # xHCI USB控制器
+CONFIG_PACKAGE_kmod-usb-audio=n                      # USB音频设备
+CONFIG_PACKAGE_kmod-usb-net=n                        # USB网络设备框架
+CONFIG_PACKAGE_kmod-usb-net-asix=n                   # ASIX百兆USB网卡
+CONFIG_PACKAGE_kmod-usb-net-asix-ax88179=n           # ASIX千兆USB网卡
+CONFIG_PACKAGE_kmod-usb-net-cdc-eem=n                # CDC-EEM以太网
+CONFIG_PACKAGE_kmod-usb-net-cdc-ether=n              # CDC以太网
+CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=n               # CDC-MBIM移动宽带
+CONFIG_PACKAGE_kmod-usb-net-cdc-ncm=n                # CDC-NCM以太网
+CONFIG_PACKAGE_kmod-usb-net-cdc-subset=n             # CDC子集协议
+CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm=n         # 华为CDC-NCM上网卡
+CONFIG_PACKAGE_kmod-usb-net-ipheth=n                 # iPhone USB共享
+CONFIG_PACKAGE_kmod-usb-net-rndis=n                  # RNDIS安卓USB共享
+CONFIG_PACKAGE_kmod-usb-net-rtl8150=n                # RTL8150百兆网卡
+CONFIG_PACKAGE_kmod-usb-net-rtl8152=n                # RTL8152千兆网卡
+CONFIG_PACKAGE_kmod-usb-net-sierrawireless=n         # Sierra无线模块
+CONFIG_PACKAGE_usb-modeswitch=n                      # USB模式切换
+CONFIG_PACKAGE_usbmuxd=n                             # iOS设备通信服务
+CONFIG_PACKAGE_usbutils=n                            # USB设备查看工具
+CONFIG_PACKAGE_libimobiledevice=n                    # iOS设备访问库
 
 # ==================== 编译与系统（对齐 OpenWrt-APK） ====================
-CONFIG_TARGET_OPTIONS=y
+CONFIG_TARGET_OPTIONS=y                              # 启用目标平台编译选项
+# 编译优化参数（ARMv8-A架构，Cortex-A53，启用加密与CRC指令）
 CONFIG_TARGET_OPTIMIZATION="-O3 -pipe -march=armv8-a+crypto+crc -mcpu=cortex-a53+crypto+crc -mtune=cortex-a53"
-CONFIG_LUCI_LANG_zh_Hant=n
+CONFIG_LUCI_LANG_zh_Hant=n                           # 不编译繁体中文
 # 默认设置（NSS版本由VIKINGYFY上游默认值决定）
-CONFIG_PACKAGE_default-settings=y
-CONFIG_PACKAGE_default-settings-chn=y
+CONFIG_PACKAGE_default-settings=y                    # 默认设置初始化
+CONFIG_PACKAGE_default-settings-chn=y                # 中国区默认设置
 # ZRAM内存压缩交换
-CONFIG_PACKAGE_zram-swap=y
-CONFIG_PACKAGE_kmod-lib-lz4=y
-CONFIG_KERNEL_ZRAM_BACKEND_LZ4=y
-CONFIG_KERNEL_ZRAM_BACKEND_LZO=y
-CONFIG_KERNEL_ZRAM_DEF_COMP_LZ4=y
+CONFIG_PACKAGE_zram-swap=y                           # ZRAM内存压缩交换
+CONFIG_PACKAGE_kmod-lib-lz4=y                        # LZ4压缩算法库
+CONFIG_KERNEL_ZRAM_BACKEND_LZ4=y                     # ZRAM使用LZ4后端
+CONFIG_KERNEL_ZRAM_BACKEND_LZO=y                     # ZRAM使用LZO后端
+CONFIG_KERNEL_ZRAM_DEF_COMP_LZ4=y                    # ZRAM默认LZ4压缩
 # 常用系统工具
-CONFIG_PACKAGE_tmux=y
-CONFIG_PACKAGE_nano-full=y
-CONFIG_PACKAGE_zoneinfo-asia=y
-CONFIG_PACKAGE_bind-dig=y
+CONFIG_PACKAGE_tmux=y                                # 终端会话复用工具
+CONFIG_PACKAGE_nano-full=y                           # Nano编辑器完整版
+CONFIG_PACKAGE_zoneinfo-asia=y                       # 亚洲时区数据
+CONFIG_PACKAGE_bind-dig=y                            # DNS诊断工具dig
 
 # ==================== 插件：SmartDNS（智能DNS解析） ====================
-CONFIG_PACKAGE_smartdns=y
-CONFIG_PACKAGE_smartdns-ui=y
-CONFIG_PACKAGE_luci-app-smartdns=y
-CONFIG_PACKAGE_luci-i18n-smartdns-zh-cn=y
+CONFIG_PACKAGE_smartdns=y                            # SmartDNS主程序
+CONFIG_PACKAGE_smartdns-ui=y                         # SmartDNS可视化面板
+CONFIG_PACKAGE_luci-app-smartdns=y                   # SmartDNS管理界面
+CONFIG_PACKAGE_luci-i18n-smartdns-zh-cn=y            # SmartDNS中文语言包
 
 # ==================== 插件：AdGuard Home（广告过滤/本地DNS） ====================
-CONFIG_PACKAGE_adguardhome=y
-CONFIG_PACKAGE_luci-app-adguardhome=y
-CONFIG_PACKAGE_luci-i18n-adguardhome-zh-cn=y
+CONFIG_PACKAGE_adguardhome=y                         # AdGuard Home广告过滤DNS
+CONFIG_PACKAGE_luci-app-adguardhome=y                # AdGuard Home管理界面
+CONFIG_PACKAGE_luci-i18n-adguardhome-zh-cn=y         # AdGuard Home中文语言包
 
 # ==================== 插件：Tailscale（异地组网） ====================
 # tailscale 来自 feeds，LuCI 界面来自 Tokisaki-Galaxy/luci-app-tailscale-community
-CONFIG_PACKAGE_tailscale=y
-CONFIG_PACKAGE_luci-app-tailscale-community=y
-CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y
+CONFIG_PACKAGE_tailscale=y                           # Tailscale异地组网主程序
+CONFIG_PACKAGE_luci-app-tailscale-community=y        # Tailscale社区版界面
+CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y # Tailscale社区版中文包
 
 # ==================== 插件：WeChatPush（微信推送） ====================
 # 源码来自 tty228/luci-app-wechatpush
-CONFIG_PACKAGE_luci-app-wechatpush=y
-CONFIG_PACKAGE_luci-i18n-wechatpush-zh-cn=y
+CONFIG_PACKAGE_luci-app-wechatpush=y                 # 微信推送通知
+CONFIG_PACKAGE_luci-i18n-wechatpush-zh-cn=y          # 微信推送中文语言包
 
 # ==================== 插件：OpenAppFilter（应用过滤） ====================
 # 源码来自 destan19/OpenAppFilter，由 Scripts/PRIVATE.sh 克隆
-CONFIG_PACKAGE_luci-app-oaf=y
+CONFIG_PACKAGE_luci-app-oaf=y                        # 应用过滤
 
-# ==================== LuCI组件及中文语言包（对齐旧Release） ====================
-CONFIG_PACKAGE_luci-lib-nixio=y
-CONFIG_PACKAGE_luci-lib-jsonc=y
-CONFIG_PACKAGE_luci-lib-uci=y
-CONFIG_PACKAGE_luci-mod-admin-full=y
-CONFIG_PACKAGE_luci-app-package-manager=y
-CONFIG_PACKAGE_luci-app-firewall=y
-CONFIG_PACKAGE_luci-app-cpufreq=y
-CONFIG_PACKAGE_luci-app-ttyd=y
-CONFIG_PACKAGE_luci-app-arpbind=y
-CONFIG_PACKAGE_luci-app-autoreboot=y
-CONFIG_PACKAGE_luci-theme-bootstrap=y
-CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-cpufreq-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-arpbind-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-autoreboot-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-aurora-config-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-oaf-zh-cn=y
+# ==================== 主题：仅保留Aurora ====================
+# Aurora 为默认主题，由 Scripts/Settings.sh 写入并替换Bootstrap
+CONFIG_PACKAGE_luci-theme-bootstrap=n                # 自带Bootstrap主题，不启用
 
-# ==================== 关闭CI默认启用、旧固件中未启用的插件 ====================
-CONFIG_PACKAGE_luci-app-homeproxy=n
-CONFIG_PACKAGE_luci-app-gecoosac=n
-CONFIG_PACKAGE_luci-app-mini-diskmanager=n
-CONFIG_PACKAGE_luci-app-natmapt=n
-CONFIG_PACKAGE_luci-app-partexp=n
-CONFIG_PACKAGE_luci-app-samba4=n
-CONFIG_PACKAGE_luci-app-upnp=n
-CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=n
-CONFIG_PACKAGE_luci-app-wolultra=n
-CONFIG_PACKAGE_stuntman-client=n
+# ==================== LuCI组件及中文语言包 ====================
+CONFIG_PACKAGE_luci-lib-nixio=y                      # LuCI NIXIO底层库
+CONFIG_PACKAGE_luci-lib-jsonc=y                      # LuCI JSON解析库
+CONFIG_PACKAGE_luci-lib-uci=y                        # LuCI UCI配置库
+CONFIG_PACKAGE_luci-mod-admin-full=y                 # LuCI完整管理模块
+CONFIG_PACKAGE_luci-app-package-manager=y            # 软件包管理器
+CONFIG_PACKAGE_luci-app-firewall=y                   # 防火墙界面
+CONFIG_PACKAGE_luci-app-cpufreq=y                    # CPU频率调节
+CONFIG_PACKAGE_luci-app-ttyd=y                       # 网页终端
+CONFIG_PACKAGE_luci-app-arpbind=y                    # ARP绑定
+CONFIG_PACKAGE_luci-app-autoreboot=y                 # 定时自动重启
+CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y     # 软件包管理器中文包
+CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y            # 防火墙中文包
+CONFIG_PACKAGE_luci-i18n-cpufreq-zh-cn=y             # CPU频率中文包
+CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y                # 网页终端中文包
+CONFIG_PACKAGE_luci-i18n-arpbind-zh-cn=y             # ARP绑定中文包
+CONFIG_PACKAGE_luci-i18n-autoreboot-zh-cn=y          # 定时重启中文包
+CONFIG_PACKAGE_luci-i18n-aurora-config-zh-cn=y       # Aurora设置中文包
+CONFIG_PACKAGE_luci-i18n-base-zh-cn=y                # LuCI基础中文包
+CONFIG_PACKAGE_luci-i18n-oaf-zh-cn=y                 # 应用过滤中文包
 
-# ==================== 关闭旧Release未启用的额外工具与模块 ====================
-CONFIG_PACKAGE_fdisk=n
-CONFIG_PACKAGE_cfdisk=n
-CONFIG_PACKAGE_sgdisk=n
-CONFIG_PACKAGE_smartmontools-drivedb=n
-CONFIG_PACKAGE_openssh-sftp-server=n
-CONFIG_PACKAGE_blkid=n
-CONFIG_PACKAGE_cgdisk=n
-CONFIG_PACKAGE_exfat-fsck=n
-CONFIG_PACKAGE_exfat-mkfs=n
-CONFIG_PACKAGE_gdisk=n
-CONFIG_PACKAGE_iperf3=n
-CONFIG_PACKAGE_ip-full=n
-CONFIG_PACKAGE_kmod-ata-ahci=n
-CONFIG_PACKAGE_kmod-ata-core=n
-CONFIG_PACKAGE_kmod-dummy=n
-CONFIG_PACKAGE_kmod-fs-btrfs=n
-CONFIG_PACKAGE_kmod-fs-ksmbd=n
-CONFIG_PACKAGE_kmod-fuse=n
-CONFIG_PACKAGE_kmod-inet-diag=n
-CONFIG_PACKAGE_kmod-inet-mptcp-diag=n
-CONFIG_PACKAGE_kmod-mtd-rw=n
-CONFIG_PACKAGE_kmod-netlink-diag=n
-CONFIG_PACKAGE_kmod-nf-nat6=n
-CONFIG_PACKAGE_kmod-nft-arp=n
-CONFIG_PACKAGE_kmod-nft-bridge=n
-CONFIG_PACKAGE_kmod-nft-connlimit=n
-CONFIG_PACKAGE_kmod-nft-dup-inet=n
-CONFIG_PACKAGE_kmod-nft-netdev=n
-CONFIG_PACKAGE_kmod-nft-queue=n
-CONFIG_PACKAGE_kmod-nft-socket=n
-CONFIG_PACKAGE_kmod-nft-xfrm=n
-CONFIG_PACKAGE_kmod-nvme=n
-CONFIG_PACKAGE_kmod-ovpn-backports=n
-CONFIG_PACKAGE_kmod-sound-core=n
-CONFIG_PACKAGE_kmod-veth=n
-CONFIG_PACKAGE_kmod-wireguard=n
-CONFIG_PACKAGE_libnvme=n
-CONFIG_PACKAGE_lsblk=n
-CONFIG_PACKAGE_luci-proto-relay=n
-CONFIG_PACKAGE_mmc-utils=n
-CONFIG_PACKAGE_nand-utils=n
-CONFIG_PACKAGE_nvme-cli=n
-CONFIG_PACKAGE_openssh-keygen=n
-CONFIG_PACKAGE_openssl-util=n
-CONFIG_PACKAGE_proto-bonding=n
-CONFIG_PACKAGE_sfdisk=n
-CONFIG_PACKAGE_smartmontools=n
-CONFIG_PACKAGE_xz-utils=n
+# ==================== 关闭CI默认启用、本固件不需要的插件 ====================
+CONFIG_PACKAGE_luci-app-homeproxy=n                  # 透明代理homeproxy
+CONFIG_PACKAGE_luci-app-gecoosac=n                   # 集客AC控制器
+CONFIG_PACKAGE_luci-app-mini-diskmanager=n           # 简易磁盘管理
+CONFIG_PACKAGE_luci-app-natmapt=n                    # NAT映射查询
+CONFIG_PACKAGE_luci-app-partexp=n                    # 分区自动扩容
+CONFIG_PACKAGE_luci-app-samba4=n                     # SMB网络共享
+CONFIG_PACKAGE_luci-app-upnp=n                       # UPnP端口映射
+CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=n                # UPnP中文语言包
+CONFIG_PACKAGE_luci-app-wolultra=n                   # 增强版网络唤醒
+CONFIG_PACKAGE_stuntman-client=n                     # STUN客户端
+
+# ==================== 关闭不需要的额外工具与模块 ====================
+CONFIG_PACKAGE_fdisk=n                               # MBR分区工具
+CONFIG_PACKAGE_cfdisk=n                              # 交互式分区工具
+CONFIG_PACKAGE_sgdisk=n                              # GPT分区工具
+CONFIG_PACKAGE_smartmontools-drivedb=n               # 硬盘SMART数据库
+CONFIG_PACKAGE_openssh-sftp-server=n                 # SFTP服务端
+CONFIG_PACKAGE_blkid=n                               # 块设备UUID查询
+CONFIG_PACKAGE_cgdisk=n                              # GPT交互分区工具
+CONFIG_PACKAGE_exfat-fsck=n                          # exFAT文件系统修复
+CONFIG_PACKAGE_exfat-mkfs=n                          # exFAT格式化工具
+CONFIG_PACKAGE_gdisk=n                               # GPT分区工具
+CONFIG_PACKAGE_iperf3=n                              # 网络带宽测速
+CONFIG_PACKAGE_ip-full=n                             # ip命令完整版
+CONFIG_PACKAGE_kmod-ata-ahci=n                       # AHCI磁盘控制器驱动
+CONFIG_PACKAGE_kmod-ata-core=n                       # ATA核心驱动
+CONFIG_PACKAGE_kmod-dummy=n                          # 虚拟网卡驱动
+CONFIG_PACKAGE_kmod-fs-btrfs=n                       # Btrfs文件系统
+CONFIG_PACKAGE_kmod-fs-ksmbd=n                       # KSMBD内核SMB服务
+CONFIG_PACKAGE_kmod-fuse=n                           # FUSE用户态文件系统
+CONFIG_PACKAGE_kmod-inet-diag=n                      # INET诊断接口
+CONFIG_PACKAGE_kmod-inet-mptcp-diag=n                # MPTCP诊断接口
+CONFIG_PACKAGE_kmod-mtd-rw=n                         # MTD分区可写
+CONFIG_PACKAGE_kmod-netlink-diag=n                   # Netlink诊断
+CONFIG_PACKAGE_kmod-nf-nat6=n                        # IPv6 NAT支持
+CONFIG_PACKAGE_kmod-nft-arp=n                        # nftables ARP匹配
+CONFIG_PACKAGE_kmod-nft-bridge=n                     # nftables网桥过滤
+CONFIG_PACKAGE_kmod-nft-connlimit=n                  # nftables连接数限制
+CONFIG_PACKAGE_kmod-nft-dup-inet=n                   # nftables报文复制
+CONFIG_PACKAGE_kmod-nft-netdev=n                     # nftables网卡钩子
+CONFIG_PACKAGE_kmod-nft-queue=n                      # nftables队列转发
+CONFIG_PACKAGE_kmod-nft-socket=n                     # nftables套接字匹配
+CONFIG_PACKAGE_kmod-nft-xfrm=n                       # nftables IPsec匹配
+CONFIG_PACKAGE_kmod-nvme=n                           # NVMe固态支持
+CONFIG_PACKAGE_kmod-ovpn-backports=n                 # OpenVPN内核加速
+CONFIG_PACKAGE_kmod-sound-core=n                     # 声卡核心
+CONFIG_PACKAGE_kmod-veth=n                           # 虚拟以太网对
+CONFIG_PACKAGE_kmod-wireguard=n                      # WireGuard内核模块
+CONFIG_PACKAGE_libnvme=n                             # NVMe访问库
+CONFIG_PACKAGE_lsblk=n                               # 块设备列表工具
+CONFIG_PACKAGE_luci-proto-relay=n                    # 中继协议界面
+CONFIG_PACKAGE_mmc-utils=n                           # eMMC操作工具
+CONFIG_PACKAGE_nand-utils=n                          # NAND操作工具
+CONFIG_PACKAGE_nvme-cli=n                            # NVMe命令行工具
+CONFIG_PACKAGE_openssh-keygen=n                      # SSH密钥生成
+CONFIG_PACKAGE_openssl-util=n                        # OpenSSL命令行
+CONFIG_PACKAGE_proto-bonding=n                       # 网卡绑定协议
+CONFIG_PACKAGE_sfdisk=n                              # 脚本化分区工具
+CONFIG_PACKAGE_smartmontools=n                       # 硬盘健康检测
+CONFIG_PACKAGE_xz-utils=n                            # xz压缩工具

@@ -1,14 +1,14 @@
 #设备平台
-CONFIG_TARGET_qualcommax=y
-CONFIG_TARGET_qualcommax_ipq60xx=y
-#设备列表（与 OpenWrt-APK 的 IPQ60XX-NOWIFI 配置一致，仅编译 ZN M2）
-CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_zn_m2=y
+CONFIG_TARGET_qualcommax=y                             # 高通IPQ系列平台
+CONFIG_TARGET_qualcommax_ipq60xx=y                     # IPQ60xx子平台
+#设备列表
+CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_zn_m2=y # 仅编译兆能ZN M2
 #WIFI驱动
-CONFIG_PACKAGE_kmod-ath=n
-CONFIG_PACKAGE_kmod-ath11k=n
-CONFIG_PACKAGE_kmod-ath11k-ahb=n
-CONFIG_PACKAGE_kmod-ath11k-pci=n
-CONFIG_PACKAGE_ath11k-firmware-ipq6018=n
-CONFIG_PACKAGE_ath11k-firmware-ipq6018-ddwrt=n
-CONFIG_PACKAGE_ath11k-firmware-qcn9074=n
-CONFIG_PACKAGE_ath11k-firmware-qcn9074-ddwrt=n
+CONFIG_PACKAGE_kmod-ath=n                              # Atheros通用无线驱动
+CONFIG_PACKAGE_kmod-ath11k=n                           # ath11k WiFi6驱动
+CONFIG_PACKAGE_kmod-ath11k-ahb=n                       # ath11k AHB总线驱动
+CONFIG_PACKAGE_kmod-ath11k-pci=n                       # ath11k PCI总线驱动
+CONFIG_PACKAGE_ath11k-firmware-ipq6018=n               # IPQ6018无线固件
+CONFIG_PACKAGE_ath11k-firmware-ipq6018-ddwrt=n         # IPQ6018 DD-WRT无线固件
+CONFIG_PACKAGE_ath11k-firmware-qcn9074=n               # QCN9074无线固件
+CONFIG_PACKAGE_ath11k-firmware-qcn9074-ddwrt=n         # QCN9074 DD-WRT无线固件
