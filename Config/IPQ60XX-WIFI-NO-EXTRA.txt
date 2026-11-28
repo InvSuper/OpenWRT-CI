@@ -1,0 +1,176 @@
+# IPQ60XX 无WIFI固件私有配置
+# 该文件由 Scripts/Settings.sh 在 GENERAL.txt 之后追加，因此可以覆盖 GENERAL.txt 中的设置
+# 仅对 WRT_CONFIG=IPQ60XX-WIFI-NO 生效，不影响其它平台固件
+
+# ==================== 禁用其余WIFI用户态组件 ====================
+# ath/ath11k驱动及固件已在IPQ60XX-WIFI-NO.txt中统一禁用
+CONFIG_PACKAGE_wpad-openssl=n
+CONFIG_PACKAGE_wpad-basic-mbedtls=n
+CONFIG_PACKAGE_wpad-basic-wolfssl=n
+CONFIG_PACKAGE_wpad-wolfssl=n
+CONFIG_PACKAGE_hostapd-common=n
+
+# ==================== USB配置（对齐旧Release） ====================
+# 保留旧固件已有的USB核心及存储支持
+CONFIG_PACKAGE_kmod-usb-core=y
+CONFIG_PACKAGE_kmod-usb-dwc3=y
+CONFIG_PACKAGE_kmod-usb-dwc3-qcom=y
+CONFIG_PACKAGE_kmod-usb-storage=y
+CONFIG_PACKAGE_kmod-usb-storage-extras=y
+CONFIG_PACKAGE_kmod-usb-storage-uas=y
+CONFIG_PACKAGE_automount=y
+# 禁用旧固件未启用的USB控制器、音频、网卡及用户态工具
+CONFIG_PACKAGE_kmod-usb2=n
+CONFIG_PACKAGE_kmod-usb3=n
+CONFIG_PACKAGE_kmod-usb-ehci=n
+CONFIG_PACKAGE_kmod-usb-ohci=n
+CONFIG_PACKAGE_kmod-usb-uhci=n
+CONFIG_PACKAGE_kmod-usb-xhci=n
+CONFIG_PACKAGE_kmod-usb-audio=n
+CONFIG_PACKAGE_kmod-usb-net=n
+CONFIG_PACKAGE_kmod-usb-net-asix=n
+CONFIG_PACKAGE_kmod-usb-net-asix-ax88179=n
+CONFIG_PACKAGE_kmod-usb-net-cdc-eem=n
+CONFIG_PACKAGE_kmod-usb-net-cdc-ether=n
+CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=n
+CONFIG_PACKAGE_kmod-usb-net-cdc-ncm=n
+CONFIG_PACKAGE_kmod-usb-net-cdc-subset=n
+CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm=n
+CONFIG_PACKAGE_kmod-usb-net-ipheth=n
+CONFIG_PACKAGE_kmod-usb-net-rndis=n
+CONFIG_PACKAGE_kmod-usb-net-rtl8150=n
+CONFIG_PACKAGE_kmod-usb-net-rtl8152=n
+CONFIG_PACKAGE_kmod-usb-net-sierrawireless=n
+CONFIG_PACKAGE_usb-modeswitch=n
+CONFIG_PACKAGE_usbmuxd=n
+CONFIG_PACKAGE_usbutils=n
+CONFIG_PACKAGE_libimobiledevice=n
+
+# ==================== 编译与系统（对齐 OpenWrt-APK） ====================
+CONFIG_TARGET_OPTIONS=y
+CONFIG_TARGET_OPTIMIZATION="-O3 -pipe -march=armv8-a+crypto+crc -mcpu=cortex-a53+crypto+crc -mtune=cortex-a53"
+CONFIG_LUCI_LANG_zh_Hant=n
+# 默认设置（NSS版本由VIKINGYFY上游默认值决定）
+CONFIG_PACKAGE_default-settings=y
+CONFIG_PACKAGE_default-settings-chn=y
+# ZRAM内存压缩交换
+CONFIG_PACKAGE_zram-swap=y
+CONFIG_PACKAGE_kmod-lib-lz4=y
+CONFIG_KERNEL_ZRAM_BACKEND_LZ4=y
+CONFIG_KERNEL_ZRAM_BACKEND_LZO=y
+CONFIG_KERNEL_ZRAM_DEF_COMP_LZ4=y
+# 常用系统工具
+CONFIG_PACKAGE_tmux=y
+CONFIG_PACKAGE_nano-full=y
+CONFIG_PACKAGE_zoneinfo-asia=y
+CONFIG_PACKAGE_bind-dig=y
+
+# ==================== 插件：SmartDNS（智能DNS解析） ====================
+CONFIG_PACKAGE_smartdns=y
+CONFIG_PACKAGE_smartdns-ui=y
+CONFIG_PACKAGE_luci-app-smartdns=y
+CONFIG_PACKAGE_luci-i18n-smartdns-zh-cn=y
+
+# ==================== 插件：AdGuard Home（广告过滤/本地DNS） ====================
+CONFIG_PACKAGE_adguardhome=y
+CONFIG_PACKAGE_luci-app-adguardhome=y
+CONFIG_PACKAGE_luci-i18n-adguardhome-zh-cn=y
+
+# ==================== 插件：Tailscale（异地组网） ====================
+# tailscale 来自 feeds，LuCI 界面来自 Tokisaki-Galaxy/luci-app-tailscale-community
+CONFIG_PACKAGE_tailscale=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y
+
+# ==================== 插件：WeChatPush（微信推送） ====================
+# 源码来自 tty228/luci-app-wechatpush
+CONFIG_PACKAGE_luci-app-wechatpush=y
+CONFIG_PACKAGE_luci-i18n-wechatpush-zh-cn=y
+
+# ==================== 插件：OpenAppFilter（应用过滤） ====================
+# 源码来自 destan19/OpenAppFilter，由 Scripts/PRIVATE.sh 克隆
+CONFIG_PACKAGE_luci-app-oaf=y
+
+# ==================== LuCI组件及中文语言包（对齐旧Release） ====================
+CONFIG_PACKAGE_luci-lib-nixio=y
+CONFIG_PACKAGE_luci-lib-jsonc=y
+CONFIG_PACKAGE_luci-lib-uci=y
+CONFIG_PACKAGE_luci-mod-admin-full=y
+CONFIG_PACKAGE_luci-app-package-manager=y
+CONFIG_PACKAGE_luci-app-firewall=y
+CONFIG_PACKAGE_luci-app-cpufreq=y
+CONFIG_PACKAGE_luci-app-ttyd=y
+CONFIG_PACKAGE_luci-app-arpbind=y
+CONFIG_PACKAGE_luci-app-autoreboot=y
+CONFIG_PACKAGE_luci-app-upnp=y
+CONFIG_PACKAGE_luci-theme-bootstrap=y
+CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-cpufreq-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-arpbind-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-autoreboot-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-aurora-config-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-oaf-zh-cn=y
+
+# ==================== 关闭CI默认启用、旧固件中未启用的插件 ====================
+CONFIG_PACKAGE_luci-app-homeproxy=n
+CONFIG_PACKAGE_luci-app-gecoosac=n
+CONFIG_PACKAGE_luci-app-mini-diskmanager=n
+CONFIG_PACKAGE_luci-app-natmapt=n
+CONFIG_PACKAGE_luci-app-partexp=n
+CONFIG_PACKAGE_luci-app-samba4=n
+CONFIG_PACKAGE_luci-app-wolultra=n
+CONFIG_PACKAGE_stuntman-client=n
+
+# ==================== 关闭旧Release未启用的额外工具与模块 ====================
+CONFIG_PACKAGE_fdisk=n
+CONFIG_PACKAGE_cfdisk=n
+CONFIG_PACKAGE_sgdisk=n
+CONFIG_PACKAGE_smartmontools-drivedb=n
+CONFIG_PACKAGE_openssh-sftp-server=n
+CONFIG_PACKAGE_blkid=n
+CONFIG_PACKAGE_cgdisk=n
+CONFIG_PACKAGE_exfat-fsck=n
+CONFIG_PACKAGE_exfat-mkfs=n
+CONFIG_PACKAGE_gdisk=n
+CONFIG_PACKAGE_iperf3=n
+CONFIG_PACKAGE_ip-full=n
+CONFIG_PACKAGE_kmod-ata-ahci=n
+CONFIG_PACKAGE_kmod-ata-core=n
+CONFIG_PACKAGE_kmod-dummy=n
+CONFIG_PACKAGE_kmod-fs-btrfs=n
+CONFIG_PACKAGE_kmod-fs-ksmbd=n
+CONFIG_PACKAGE_kmod-fuse=n
+CONFIG_PACKAGE_kmod-inet-diag=n
+CONFIG_PACKAGE_kmod-inet-mptcp-diag=n
+CONFIG_PACKAGE_kmod-mtd-rw=n
+CONFIG_PACKAGE_kmod-netlink-diag=n
+CONFIG_PACKAGE_kmod-nf-nat6=n
+CONFIG_PACKAGE_kmod-nft-arp=n
+CONFIG_PACKAGE_kmod-nft-bridge=n
+CONFIG_PACKAGE_kmod-nft-connlimit=n
+CONFIG_PACKAGE_kmod-nft-dup-inet=n
+CONFIG_PACKAGE_kmod-nft-netdev=n
+CONFIG_PACKAGE_kmod-nft-queue=n
+CONFIG_PACKAGE_kmod-nft-socket=n
+CONFIG_PACKAGE_kmod-nft-xfrm=n
+CONFIG_PACKAGE_kmod-nvme=n
+CONFIG_PACKAGE_kmod-ovpn-backports=n
+CONFIG_PACKAGE_kmod-sound-core=n
+CONFIG_PACKAGE_kmod-veth=n
+CONFIG_PACKAGE_kmod-wireguard=n
+CONFIG_PACKAGE_libnvme=n
+CONFIG_PACKAGE_lsblk=n
+CONFIG_PACKAGE_luci-proto-relay=n
+CONFIG_PACKAGE_mmc-utils=n
+CONFIG_PACKAGE_nand-utils=n
+CONFIG_PACKAGE_nvme-cli=n
+CONFIG_PACKAGE_openssh-keygen=n
+CONFIG_PACKAGE_openssl-util=n
+CONFIG_PACKAGE_proto-bonding=n
+CONFIG_PACKAGE_sfdisk=n
+CONFIG_PACKAGE_smartmontools=n
+CONFIG_PACKAGE_xz-utils=n

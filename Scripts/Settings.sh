@@ -4,8 +4,8 @@
 
 #移除luci-app-attendedsysupgrade
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "/attendedsysupgrade/d" {} +
-#修改默认主题
-find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" {} +
+#修改默认主题为Aurora
+find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-theme-bootstrap/luci-theme-aurora/g" {} +
 #修改immortalwrt.lan关联IP
 find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" -exec sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" {} +
 #添加编译日期标识
@@ -27,9 +27,17 @@ sed -i "s/hostname='.*'/hostname='$WRT_NAME'/g" $CFG_FILE
 #配置文件修改
 echo "CONFIG_PACKAGE_luci=y" >> ./.config
 echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-app-$WRT_THEME=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-app-$WRT_THEME-config=y" >> ./.config
+echo "CONFIG_PACKAGE_luci-theme-aurora=y" >> ./.config
+echo "CONFIG_PACKAGE_luci-app-aurora-config=y" >> ./.config
+
+#内置Aurora主题作者的APK软件源（公钥+源地址），与OpenWrt-APK仓库保持一致
+AURORA_KEY="$GITHUB_WORKSPACE/Scripts/aurora-feed/eamonxg.pem"
+if [ -f "$AURORA_KEY" ]; then
+	mkdir -p ./files/etc/apk/keys ./files/etc/apk/repositories.d
+	cp -f "$AURORA_KEY" ./files/etc/apk/keys/eamonxg.pem
+	chmod 644 ./files/etc/apk/keys/eamonxg.pem
+	echo "https://openwrt.eamonxg.fun/snapshots/apk/packages.adb" > ./files/etc/apk/repositories.d/customfeeds.list
+fi
 
 #引入私有扩展配置
 if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then
@@ -50,4 +58,10 @@ if [[ "${WRT_TARGET^^}" == *"QUALCOMMAX"* ]]; then
 		find $DTS_PATH -type f ! -iname '*nowifi*' -exec sed -i 's/ipq\(6018\|8074\).dtsi/ipq\1-nowifi.dtsi/g' {} +
 		echo "qualcommax set up nowifi successfully!"
 	fi
+fi
+
+#IPQ60XX无WIFI固件私有调整（插件、USB存储及其他配置，最后追加以覆盖GENERAL.txt）
+if [[ "${WRT_CONFIG^^}" == "IPQ60XX-WIFI-NO" && -f "$GITHUB_WORKSPACE/Config/IPQ60XX-WIFI-NO-EXTRA.txt" ]]; then
+	cat "$GITHUB_WORKSPACE/Config/IPQ60XX-WIFI-NO-EXTRA.txt" >> ./.config
+	echo "IPQ60XX-WIFI-NO extra config applied successfully!"
 fi
