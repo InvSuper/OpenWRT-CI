@@ -69,6 +69,68 @@ else
 	echo "WARN: smartdns feed Makefile not found at $SMARTDNS_FEED_MK (skip override)"
 fi
 
+#AdGuard Home：从官方 GitHub 动态拉最新稳定版编译，避免被 feed 旧版(1.0.0/1.0.1)覆盖
+# 原理：从 GitHub API 获取最新 release tag → 动态计算主 tarball SHA256 →
+#       下载 frontend 资源并算 SHA256 → 改 feed Makefile 的版本号与所有哈希。
+#       1.0.2 修复了 panic 安全漏洞 GHSA-8xv2-p3c9-j63f
+AGH_FEED_MK="./feeds/packages/net/adguardhome/Makefile"
+if [ -f "$AGH_FEED_MK" ]; then
+	# 1. 从 GitHub API 获取最新稳定版 tag（去掉 v 前缀）
+	AGH_UP_VER="$(curl -fsSL --max-time 20 "https://api.github.com/repos/AdguardTeam/AdGuardHome/releases/latest" 2>/dev/null | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -1)"
+	[ -z "$AGH_UP_VER" ] && AGH_UP_VER="1.0.2"
+	# 2. 动态计算主 tarball 的 SHA256
+	AGH_UP_HASH="$(curl -fsSL --max-time 60 "https://codeload.github.com/AdguardTeam/AdGuardHome/tar.gz/v${AGH_UP_VER}" 2>/dev/null | sha256sum | sed -n 's/ .*//p')"
+	# 3. 动态获取 frontend 资源下载 URL 并计算 SHA256
+	AGH_FRONTEND_URL="$(curl -fsSL --max-time 20 "https://api.github.com/repos/AdguardTeam/AdGuardHome/releases/tags/v${AGH_UP_VER}" 2>/dev/null | grep -o '"browser_download_url": *"[^"]*AdGuardHome_frontend.tar.gz"' | sed 's/.*"browser_download_url": *"//;s/"$//')"
+	if [ -n "$AGH_FRONTEND_URL" ]; then
+		AGH_FRONTEND_HASH="$(curl -fsSL --max-time 60 "$AGH_FRONTEND_URL" 2>/dev/null | sha256sum | sed -n 's/ .*//p')"
+	else
+		AGH_FRONTEND_HASH=""
+	fi
+	# 回退占位（网络异常时）
+	[ -z "$AGH_UP_HASH" ] && AGH_UP_HASH="PLACEHOLDER_AGH_MAIN"
+	[ -z "$AGH_FRONTEND_HASH" ] && AGH_FRONTEND_HASH="PLACEHOLDER_AGH_FRONTEND"
+	AGH_FEED_VER="$(sed -n 's/^PKG_VERSION:=//p' "$AGH_FEED_MK" | head -1)"
+	echo "adguardhome: feed=$AGH_FEED_VER => target=$AGH_UP_VER"
+	if [ "$AGH_FEED_VER" != "$AGH_UP_VER" ]; then
+		sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=$AGH_UP_VER/" "$AGH_FEED_MK"
+		sed -i "s|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://codeload.github.com/AdguardTeam/AdGuardHome/tar.gz/v$(PKG_VERSION)?|" "$AGH_FEED_MK"
+		sed -i "s/^PKG_HASH:=.*/PKG_HASH:=$AGH_UP_HASH/" "$AGH_FEED_MK"
+		# frontend 全部动态更新
+		sed -i "s/^FRONTEND_DEST:=.*/FRONTEND_DEST:=$(PKG_NAME)-frontend-$(PKG_VERSION).tar.gz/" "$AGH_FEED_MK"
+		sed -i "s|^FRONTEND_URL:=.*|FRONTEND_URL:=https://github.com/AdguardTeam/AdGuardHome/releases/download/v$(PKG_VERSION)/|" "$AGH_FEED_MK"
+		sed -i "s/^FRONTEND_HASH:=.*/FRONTEND_HASH:=$AGH_FRONTEND_HASH/" "$AGH_FEED_MK"
+	fi
+	echo "adguardhome after override:"
+	grep -E '^PKG_VERSION:=|^PKG_HASH:=|^PKG_SOURCE_URL:=|^FRONTEND_DEST:=|^FRONTEND_URL:=|^FRONTEND_HASH:=' "$AGH_FEED_MK"
+else
+	echo "WARN: adguardhome feed Makefile not found at $AGH_FEED_MK (skip override)"
+fi
+
+#Tailscale：从官方 GitHub 动态拉最新稳定版编译，避免被 feed 旧版覆盖
+# 原理：从 GitHub API 获取最新 release tag → 动态计算 tarball SHA256 → 改 feed Makefile
+TS_FEED_MK="./feeds/packages/net/tailscale/Makefile"
+if [ -f "$TS_FEED_MK" ]; then
+	TS_UP_VER="$(curl -fsSL --max-time 20 "https://api.github.com/repos/tailscale/tailscale/releases/latest" 2>/dev/null | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -1)"
+	[ -z "$TS_UP_VER" ] && TS_UP_VER="1.106.4"
+	TS_UP_HASH="$(curl -fsSL --max-time 60 "https://codeload.github.com/tailscale/tailscale/tar.gz/v${TS_UP_VER}" 2>/dev/null | sha256sum | sed -n 's/ .*//p')"
+	[ -z "$TS_UP_HASH" ] && TS_UP_HASH="PLACEHOLDER_TS"
+	TS_FEED_VER="$(sed -n 's/^PKG_VERSION:=//p' "$TS_FEED_MK" | head -1)"
+	echo "tailscale: feed=$TS_FEED_VER => target=$TS_UP_VER"
+	if [ "$TS_FEED_VER" != "$TS_UP_VER" ]; then
+		sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=$TS_UP_VER/" "$TS_FEED_MK"
+		sed -i "s|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://codeload.github.com/tailscale/tailscale/tar.gz/v$(PKG_VERSION)?|" "$TS_FEED_MK"
+		sed -i "s/^PKG_HASH:=.*/PKG_HASH:=$TS_UP_HASH/" "$TS_FEED_MK"
+	fi
+	echo "tailscale after override:"
+	grep -E '^PKG_VERSION:=|^PKG_HASH:=|^PKG_SOURCE_URL:=' "$TS_FEED_MK"
+else
+	echo "WARN: tailscale feed Makefile not found at $TS_FEED_MK (skip override)"
+fi
+
+#WeChatPush：从官方 GitHub 仓库拉取编译（LuCI 插件，非 feed 包）
+UPDATE_PACKAGE "wechatpush" "tty228/luci-app-wechatpush" "master"
+
 #引入私有扩展脚本
 if [ -f "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh" ]; then
 	source "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh"
