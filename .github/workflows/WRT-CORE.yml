@@ -293,10 +293,10 @@ jobs:
           tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
           files: ./wrt/upload/*.*
           body: |
-            **This is OpenWrt Firmware for ${{env.WRT_CONFIG}}**
+            **This is OpenWrt Firmware for ZN M2 NOWIFI**
 
             ### 📋 固件信息
-            这是 ${{env.WRT_CONFIG}} 平台使用的 OpenWrt 固件
+            这是 ZN M2 NOWIFI 平台使用的 OpenWrt 固件
             全系带开源硬件加速（NSS），默认主题为 Aurora；
             该固件包含以下软件：
             - SmartDNS（智能DNS解析）
