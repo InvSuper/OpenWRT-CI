@@ -285,11 +285,15 @@ jobs:
           tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
           files: ./wrt/upload/*.*
           body: |
-            这是个平台固件包，内含多个设备！
-            请注意选择你需要的设备固件！
-            不要问，刷就完事了！
+           📒 固件信息
+            这是ZN M2 NOWIFI固件包，默认主题为Aurora；
+            该固件包含：
+            SmartDNS（智能DNS解析）
+            AdGuard Home（广告过滤/本地DNS）
+            Tailscale（异地组网）
+            WeChatPush（微信推送）
 
-            全系带开源硬件加速，别问了！
+            全系带开源硬件加速
 
             源码：${{env.WRT_REPO}}
             分支：${{env.WRT_BRANCH}}
@@ -300,9 +304,6 @@ jobs:
 
             登录地址：${{env.WRT_IP}}
             登录密码：${{env.WRT_PW}}
-
-            WIFI名称：${{env.WRT_SSID}}
-            WIFI密码：${{env.WRT_WORD}}
 
             内核版本：${{env.WRT_KVER}}
             插件列表：${{env.WRT_LIST}}
