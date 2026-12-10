@@ -129,6 +129,14 @@ jobs:
           echo "WRT_CACHE_KEY=$WRT_CACHE_PREFIX-$WRT_HASH" >> $GITHUB_ENV
           echo "cache_key=$WRT_CACHE_PREFIX-$WRT_HASH" >> "$GITHUB_OUTPUT"
 
+          # 提取编译前最后一次主源码的提交信息（作者/时间/内容）
+          WRT_AUTHOR=$(git log -1 --pretty=format:'%an')
+          WRT_COMMIT_DATE=$(git log -1 --pretty=format:'%cd' --date=short)
+          WRT_COMMIT_MSG=$(git log -1 --pretty=format:'%s')
+          echo "WRT_AUTHOR=$WRT_AUTHOR" >> $GITHUB_ENV
+          echo "WRT_COMMIT_DATE=$WRT_COMMIT_DATE" >> $GITHUB_ENV
+          echo "WRT_COMMIT_MSG=$WRT_COMMIT_MSG" >> $GITHUB_ENV
+
           # GitHub Action 移除国内下载源
           PROJECT_MIRRORS_FILE="./scripts/projectsmirrors.json"
           if [ -f "$PROJECT_MIRRORS_FILE" ]; then
@@ -285,27 +293,34 @@ jobs:
           tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
           files: ./wrt/upload/*.*
           body: |
-            这是个平台固件包，内含多个设备！
-            请注意选择你需要的设备固件！
-            不要问，刷就完事了！
+            **This is OpenWrt Firmware for ${{env.WRT_CONFIG}}**
 
-            全系带开源硬件加速，别问了！
+            ### 📋 固件信息
+            这是 ${{env.WRT_CONFIG}} 平台使用的 OpenWrt 固件
+            全系带开源硬件加速（NSS），默认主题为 Aurora；
+            该固件包含以下软件：
+            - SmartDNS（智能DNS解析）
+            - AdGuard Home（广告过滤/本地DNS）
+            - Tailscale（异地组网）
+            - WeChatPush（微信推送）
 
-            源码：${{env.WRT_REPO}}
-            分支：${{env.WRT_BRANCH}}
-            提交：${{env.WRT_HASH}}
+            - ⚽ 固件源码: ${{env.WRT_REPO}}
+            - 💝 源码分支: ${{env.WRT_BRANCH}}
+            - 🌐 默认地址: **${{env.WRT_IP}}**
+            - 🔑 默认密码: ${{env.WRT_PW}}
 
-            配置：${{env.WRT_CONFIG}}
-            平台：${{env.WRT_TARGET}}
+            ### 🧊 固件版本
+            - 固件内核版本：**${{env.WRT_KVER}}**
+            - 固件编译前最后一次 ➦ [主源码](${{env.WRT_REPO}}) 更新记录
 
-            登录地址：${{env.WRT_IP}}
-            登录密码：${{env.WRT_PW}}
+            | 项目 | 内容 |
+            |------|------|
+            | 👤 作者 | ${{env.WRT_AUTHOR}} |
+            | 📅 时间 | ${{env.WRT_COMMIT_DATE}} |
+            | 📝 内容 | ${{env.WRT_COMMIT_MSG}} |
+            | 🔑 hash | `${{env.WRT_HASH}}` |
 
-            WIFI名称：${{env.WRT_SSID}}
-            WIFI密码：${{env.WRT_WORD}}
-
-            内核版本：${{env.WRT_KVER}}
-            插件列表：${{env.WRT_LIST}}
+            - 插件列表：${{env.WRT_LIST}}
 
   cache-rollover:
     name: Roll cache generations
