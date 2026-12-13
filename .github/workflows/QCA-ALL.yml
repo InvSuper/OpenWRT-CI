@@ -68,7 +68,8 @@ jobs:
     steps:
       - name: Push to ServerChan
         env:
-          #Server酱³ 的 UID 前缀非机密，sendkey 走仓库 Secret
+          #Server酱 Max 版：UID 前缀非机密，sendkey 走仓库 Secret
+          ENDPOINT: https://10991.max.ft07.com/send/
           SENDKEY: ${{secrets.SERVERCHAN_SENDKEY}}
           RUN_URL: ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}
           RELEASE_URL: ${{github.server_url}}/${{github.repository}}/releases/latest
@@ -82,6 +83,28 @@ jobs:
           DESP=$(printf '**配置**：IPQ60XX-WIFI-NO\n**源码**：VIKINGYFY/immortalwrt (owrt)\n**运行**：[第 %s 次](%s)\n**固件**：[Release](%s)\n' \
             "${{github.run_number}}" "$RUN_URL" "$RELEASE_URL")
 
-          curl -fsS -X POST "https://15730.push.ft07.com/send/${SENDKEY}.send" \
-            --data-urlencode "title=$TITLE" \
-            --data-urlencode "desp=$DESP"
+          # 构造 JSON（含 emoji/换行/引号），优先 python3，其次 jq
+          if command -v python3 >/dev/null 2>&1; then
+            PAYLOAD=$(python3 -c 'import json,sys;print(json.dumps({"title":sys.argv[1],"desp":sys.argv[2]},ensure_ascii=False))' "$TITLE" "$DESP")
+          elif command -v jq >/dev/null 2>&1; then
+            PAYLOAD=$(jq -n --arg title "$TITLE" --arg desp "$DESP" '{title:$title,desp:$desp}')
+          else
+            echo "python3 与 jq 均不可用，无法构造 JSON"
+            exit 1
+          fi
+
+          BODY=$(mktemp)
+          CODE=$(curl -sS -o "$BODY" -w '%{http_code}' -X POST "$ENDPOINT" \
+            -H "Authorization: Bearer $SENDKEY" \
+            -H "Content-Type: application/json" \
+            --data-binary "$PAYLOAD")
+          echo "HTTP $CODE"
+          cat "$BODY"
+          echo
+          case "$CODE" in
+            2*) ;;
+            *)
+              echo "Server酱推送失败：HTTP $CODE"
+              exit 1
+              ;;
+          esac
