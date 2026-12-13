@@ -56,3 +56,32 @@ jobs:
       WRT_PACKAGE: ${{inputs.PACKAGE}}
       #仅输出配置文件
       WRT_TEST: ${{inputs.TEST || false}}
+
+  #编译成功通知
+  notify:
+    name: 编译成功通知
+    #等待编译任务结束
+    needs: config
+    #仅"实际编译（非 TEST）且编译成功"时推送
+    if: ${{ !inputs.TEST && needs.config.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Push to ServerChan
+        env:
+          #Server酱³ 的 UID 前缀非机密，sendkey 走仓库 Secret
+          SENDKEY: ${{secrets.SERVERCHAN_SENDKEY}}
+          RUN_URL: ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}
+          RELEASE_URL: ${{github.server_url}}/${{github.repository}}/releases/latest
+        run: |
+          if [ -z "$SENDKEY" ]; then
+            echo "SERVERCHAN_SENDKEY 未配置，跳过推送"
+            exit 0
+          fi
+
+          TITLE="OpenWrt 编译成功：IPQ60XX-WIFI-NO"
+          DESP=$(printf '**配置**：IPQ60XX-WIFI-NO\n**源码**：VIKINGYFY/immortalwrt (owrt)\n**运行**：[第 %s 次](%s)\n**固件**：[Release](%s)\n' \
+            "${{github.run_number}}" "$RUN_URL" "$RELEASE_URL")
+
+          curl -fsS -X POST "https://15730.push.ft07.com/send/${SENDKEY}.send" \
+            --data-urlencode "title=$TITLE" \
+            --data-urlencode "desp=$DESP"
