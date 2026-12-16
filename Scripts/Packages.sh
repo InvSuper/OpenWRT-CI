@@ -94,11 +94,11 @@ if [ -f "$AGH_FEED_MK" ]; then
 	echo "adguardhome: feed=$AGH_FEED_VER => target=$AGH_UP_VER"
 	if [ "$AGH_FEED_VER" != "$AGH_UP_VER" ]; then
 		sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=$AGH_UP_VER/" "$AGH_FEED_MK"
-		sed -i "s|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://codeload.github.com/AdguardTeam/AdGuardHome/tar.gz/v$(PKG_VERSION)?|" "$AGH_FEED_MK"
+		sed -i "s|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://codeload.github.com/AdguardTeam/AdGuardHome/tar.gz/v${AGH_UP_VER}?|" "$AGH_FEED_MK"
 		sed -i "s/^PKG_HASH:=.*/PKG_HASH:=$AGH_UP_HASH/" "$AGH_FEED_MK"
 		# frontend 全部动态更新
-		sed -i "s/^FRONTEND_DEST:=.*/FRONTEND_DEST:=$(PKG_NAME)-frontend-$(PKG_VERSION).tar.gz/" "$AGH_FEED_MK"
-		sed -i "s|^FRONTEND_URL:=.*|FRONTEND_URL:=https://github.com/AdguardTeam/AdGuardHome/releases/download/v$(PKG_VERSION)/|" "$AGH_FEED_MK"
+		sed -i "s/^FRONTEND_DEST:=.*/FRONTEND_DEST:=AdGuardHome-frontend-${AGH_UP_VER}.tar.gz/" "$AGH_FEED_MK"
+		sed -i "s|^FRONTEND_URL:=.*|FRONTEND_URL:=https://github.com/AdguardTeam/AdGuardHome/releases/download/v${AGH_UP_VER}/|" "$AGH_FEED_MK"
 		sed -i "s/^FRONTEND_HASH:=.*/FRONTEND_HASH:=$AGH_FRONTEND_HASH/" "$AGH_FEED_MK"
 	fi
 	echo "adguardhome after override:"
@@ -119,7 +119,7 @@ if [ -f "$TS_FEED_MK" ]; then
 	echo "tailscale: feed=$TS_FEED_VER => target=$TS_UP_VER"
 	if [ "$TS_FEED_VER" != "$TS_UP_VER" ]; then
 		sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=$TS_UP_VER/" "$TS_FEED_MK"
-		sed -i "s|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://codeload.github.com/tailscale/tailscale/tar.gz/v$(PKG_VERSION)?|" "$TS_FEED_MK"
+		sed -i "s|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://codeload.github.com/tailscale/tailscale/tar.gz/v${TS_UP_VER}?|" "$TS_FEED_MK"
 		sed -i "s/^PKG_HASH:=.*/PKG_HASH:=$TS_UP_HASH/" "$TS_FEED_MK"
 	fi
 	echo "tailscale after override:"
