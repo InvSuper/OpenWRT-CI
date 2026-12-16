@@ -68,7 +68,7 @@ jobs:
     steps:
       - name: Push to ServerChan
         env:
-          #Server酱 Max 版：UID 前缀非机密，sendkey 走仓库 Secret
+          #编译完成推送Server酱 Max
           ENDPOINT: https://10991.max.ft07.com/v1/send
           SENDKEY: ${{secrets.SERVERCHAN_SENDKEY}}
           RUN_URL: ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}
