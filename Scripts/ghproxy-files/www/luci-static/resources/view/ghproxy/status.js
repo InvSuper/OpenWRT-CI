@@ -129,9 +129,9 @@ return view.extend({
 		o.default = '12346';
 
 		o = s.option(form.ListValue, 'autoproxy', '代理策略');
-		o.value('1', '直连优先，连不上再转代理');
-		o.value('0', '全部走代理');
-		o.default = '1';
+		o.value('1', '直连优先：能直连就直连，超时才转代理');
+		o.value('0', '代理优先（推荐）：全部走代理，代理不可用时自动回退直连');
+		o.default = '0';
 		o.rmempty = false;
 
 		o = s.option(form.Value, 'connect_timeout', '直连判定超时（秒）',
@@ -140,8 +140,8 @@ return view.extend({
 		o.default = '8';
 		o.depends('autoproxy', '1');
 
-		o = s.option(form.Value, 'fail_threshold', '看门狗降级阈值（次）',
-			'连续探测失败达到该次数后临时放行直连');
+		o = s.option(form.Value, 'fail_threshold', '代理异常判定次数（次）',
+			'看门狗每 2 分钟探测一次，连续失败达到该次数即自动回退直连；恢复后自动接回代理');
 		o.datatype = 'uinteger';
 		o.default = '2';
 
