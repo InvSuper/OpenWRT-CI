@@ -1,0 +1,33 @@
+#!/bin/sh
+# 定时把 GitHub 相关域名的解析结果补进 nft 集合
+# 用途：客户端若用 DoH/加密 DNS，dnsmasq 看不到查询就填不进集合，这里兜底补齐
+
+DOMAINS="github.com
+api.github.com
+codeload.github.com
+objects.githubusercontent.com
+raw.githubusercontent.com
+gist.githubusercontent.com
+media.githubusercontent.com
+avatars.githubusercontent.com
+user-images.githubusercontent.com
+private-user-images.githubusercontent.com
+camo.githubusercontent.com
+github-releases.githubusercontent.com
+github.githubassets.com
+ghcr.io
+npm.pkg.github.com
+maven.pkg.github.com
+uploads.github.com"
+
+for d in $DOMAINS; do
+	# 只取 "Name:" 之后出现的 Address 行，避开 Server/Address 那两行
+	ips=$(nslookup "$d" 127.0.0.1 2>/dev/null | awk '/^Name:/{f=1;next} f && /^Address:/{sub(/^Address:[ \t]*/,"");print}')
+	for ip in $ips; do
+		# nft 1.1 的元素必须用花括号包裹，否则按字符串解析报语法错误
+		case "$ip" in
+			*:*) nft add element inet fw4 gh6 "{ $ip }" 2>/dev/null ;;
+			*) nft add element inet fw4 gh4 "{ $ip }" 2>/dev/null ;;
+		esac
+	done
+done

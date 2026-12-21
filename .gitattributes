@@ -1,2 +1,4 @@
 *.txt text eol=lf
 *.sh text eol=lf
+# GitHub 分流内置文件（含无扩展名的 init.d / uci-defaults 脚本），必须保持 LF
+Scripts/ghproxy-files/** text eol=lf

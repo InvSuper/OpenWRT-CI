@@ -1,0 +1,44 @@
+#!/bin/sh
+# GitHub 分流看门狗：NAS 上的 WARP 代理不可用时自动放开直连，恢复后自动接回
+# 由 cron 每 2 分钟调用一次；连续 2 次探测失败才降级，避免网络抖动导致来回切换
+
+STATE=/var/run/ghproxy.down
+FAILS=/var/run/ghproxy.fails
+
+# 网页上手动关闭分流时，看门狗不接管
+[ -f /etc/ghproxy.disabled ] && exit 0
+
+# 本地 redsocks2 必须真的在监听，否则重定向会把 GitHub 直接黑洞掉
+local_ok() {
+	netstat -tln 2>/dev/null | grep -q ':12345'
+}
+
+# 走 SOCKS5 真实请求一次，比单纯测端口可靠（本机 nc 的返回值不可用于判断）
+proxy_ok() {
+	local_ok || return 1
+	curl -s -o /dev/null --max-time 10 --socks5-hostname 192.168.0.188:40001 https://api.github.com/zen
+}
+
+enable_redirect() {
+	nft flush chain inet fw4 ghproxy_dstnat 2>/dev/null || return 1
+	nft add rule inet fw4 ghproxy_dstnat ip saddr 192.168.0.188 return || return 1
+	nft add rule inet fw4 ghproxy_dstnat ip daddr @gh4 tcp dport { 80, 443 } counter redirect to :12345 || return 1
+	nft flush chain inet fw4 ghproxy_dstnat6 2>/dev/null
+	nft add rule inet fw4 ghproxy_dstnat6 ip6 daddr @gh6 tcp dport { 80, 443 } counter redirect to :12346
+}
+
+if proxy_ok; then
+	rm -f "$FAILS"
+	[ -f "$STATE" ] || exit 0
+	enable_redirect && rm -f "$STATE" && logger -t ghproxy "NAS 代理已恢复，重新接管 GitHub 分流"
+else
+	n=0
+	[ -f "$FAILS" ] && n=$(cat "$FAILS")
+	n=$((n + 1))
+	echo "$n" > "$FAILS"
+	[ "$n" -ge 2 ] || exit 0
+	[ -f "$STATE" ] || logger -t ghproxy "NAS 代理连续 $n 次探测失败，已放开 GitHub 直连"
+	nft flush chain inet fw4 ghproxy_dstnat 2>/dev/null
+	nft flush chain inet fw4 ghproxy_dstnat6 2>/dev/null
+	touch "$STATE"
+fi

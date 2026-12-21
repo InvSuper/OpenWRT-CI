@@ -1,0 +1,14 @@
+#NAS IPv6 地址更新，每 5 分钟执行一次，随机偏移避开整点
+*/5 * * * * sleep $((RANDOM % 30)); /etc/update_nas_ipv6.sh
+
+#GitHub API IP 自动优选
+0 * * * * /etc/smartdns/auto_github_ip.sh
+
+#每天 4 点清理微信推送统计数据库
+0 4 * * * /etc/coremark.sh
+0 0 * * * rm /tmp/wechatpush/usage.db >/dev/null 2>&1
+0 0 * * * rm /tmp/wechatpush/usage6.db >/dev/null 2>&1
+
+# GitHub 分流：看门狗（代理挂了就放行直连）与集合兜底刷新
+*/2 * * * * /usr/bin/ghproxy-guard
+*/5 * * * * /usr/bin/ghproxy-refresh
