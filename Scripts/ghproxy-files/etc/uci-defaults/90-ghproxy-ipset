@@ -1,7 +1,9 @@
 #!/bin/sh
-# 首次启动时创建 dnsmasq 的两个 IP 集配置段（IPv4/IPv6），并启用 redsocks2
-# 说明：dnsmasq 初始化脚本会在 table_family=inet 时读取 family 选项决定写 v4 还是 v6 集合；
-#       family 必须显式给出，否则开机早期集合尚未创建会导致推断失败。
+# 首次启动：按 /etc/config/ghproxy 的域名列表创建 dnsmasq 的 v4/v6 两个 IP 集，并启用相关服务
+
+[ -x /usr/sbin/redsocks2 ] || exit 0
+
+domains=$(uci get ghproxy.main.domain 2>/dev/null)
 
 add_ipset() {
 	local name="$1"
@@ -16,7 +18,7 @@ add_ipset() {
 	uci set dhcp.$cfg.family="$family"
 	uci set dhcp.$cfg.enabled='1'
 	uci add_list dhcp.$cfg.name="$name"
-	for d in github.com githubusercontent.com githubassets.com github.io githubapp.com ghcr.io github.dev; do
+	for d in $domains; do
 		uci add_list dhcp.$cfg.domain="$d"
 	done
 	echo "ghproxy: 已创建 IP 集 $name (family=$family)"
@@ -26,6 +28,8 @@ add_ipset gh4 4
 add_ipset gh6 6
 uci commit dhcp
 
+/etc/init.d/ghproxy enable 2>/dev/null
+/etc/init.d/ghproxy start 2>/dev/null
 /etc/init.d/redsocks2 enable 2>/dev/null
 /etc/init.d/redsocks2 start 2>/dev/null
 

@@ -46,7 +46,8 @@ if [ -d "$GH_PROXY_FILES" ]; then
 	cp -rf "$GH_PROXY_FILES/." ./files/
 	chmod 755 ./files/usr/bin/ghproxy-guard ./files/usr/bin/ghproxy-refresh \
 		./files/usr/bin/ghproxy-status.sh ./files/usr/bin/ghproxy-action.sh \
-		./files/etc/init.d/redsocks2 ./files/etc/uci-defaults/90-ghproxy-ipset
+		./files/etc/init.d/redsocks2 ./files/etc/init.d/ghproxy \
+		./files/etc/uci-defaults/90-ghproxy-ipset
 	echo "ghproxy files applied successfully!"
 fi
 

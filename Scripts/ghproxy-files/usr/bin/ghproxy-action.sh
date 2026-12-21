@@ -1,29 +1,41 @@
 #!/bin/sh
-# LuCI 页面调用的动作脚本：test / enable / disable / refresh
+# LuCI 页面调用的动作脚本：test / enable / disable / reload / refresh
+
+. /lib/functions.sh
+config_load ghproxy
+config_get nas_host main nas_host '192.168.0.188'
+config_get nas_port main nas_port '40001'
+config_get lp main local_port '12345'
+config_get lp6 main local_port6 '12346'
 
 case "$1" in
 test)
-	if curl -s -o /dev/null --max-time 10 --socks5-hostname 192.168.0.188:40001 https://api.github.com/zen; then
-		echo "NAS 代理可用：SOCKS5 192.168.0.188:40001 正常"
+	if curl -s -o /dev/null --max-time 10 --socks5-hostname "$nas_host:$nas_port" https://api.github.com/zen; then
+		echo "NAS 代理可用：SOCKS5 $nas_host:$nas_port 正常"
 	else
-		echo "NAS 代理不可用：请检查 NAS 上的 WARP/SOCKS 服务"
+		echo "NAS 代理不可用：请检查 $nas_host 上的 WARP / SOCKS 服务"
 		exit 1
 	fi
 	;;
 enable)
-	rm -f /etc/ghproxy.disabled /var/run/ghproxy.down /var/run/ghproxy.fails
-	nft flush chain inet fw4 ghproxy_dstnat 2>/dev/null
-	nft add rule inet fw4 ghproxy_dstnat ip saddr 192.168.0.188 return 2>/dev/null
-	nft add rule inet fw4 ghproxy_dstnat ip daddr @gh4 tcp dport { 80, 443 } counter redirect to :12345
-	nft flush chain inet fw4 ghproxy_dstnat6 2>/dev/null
-	nft add rule inet fw4 ghproxy_dstnat6 ip6 daddr @gh6 tcp dport { 80, 443 } counter redirect to :12346
+	uci set ghproxy.main.enabled='1'
+	uci commit ghproxy
+	rm -f /var/run/ghproxy.down /var/run/ghproxy.fails
+	/etc/init.d/ghproxy reload
+	/etc/init.d/redsocks2 restart
 	echo "已启用 GitHub 分流（IPv4 + IPv6）"
 	;;
 disable)
-	touch /etc/ghproxy.disabled
-	nft flush chain inet fw4 ghproxy_dstnat 2>/dev/null
-	nft flush chain inet fw4 ghproxy_dstnat6 2>/dev/null
+	uci set ghproxy.main.enabled='0'
+	uci commit ghproxy
+	/etc/init.d/ghproxy reload
+	touch /var/run/ghproxy.down
 	echo "已关闭 GitHub 分流，流量恢复直连"
+	;;
+reload)
+	/etc/init.d/ghproxy reload
+	/etc/init.d/redsocks2 restart
+	echo "配置已应用，服务已重启"
 	;;
 refresh)
 	/usr/bin/ghproxy-refresh

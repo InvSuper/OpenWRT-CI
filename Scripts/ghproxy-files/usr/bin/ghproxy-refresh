@@ -1,26 +1,12 @@
 #!/bin/sh
-# 定时把 GitHub 相关域名的解析结果补进 nft 集合
-# 用途：客户端若用 DoH/加密 DNS，dnsmasq 看不到查询就填不进集合，这里兜底补齐
+# 定时把需要分流域名的解析结果补进 nft 集合（兜底，防客户端用 DoH 绕过 dnsmasq）
+# uci 的 list domain 是域名后缀（给 dnsmasq 用），这里额外补一批真实存在的 GitHub 内容主机名，
+# 因为 dnsmasq 只会把 A 记录写进集合，AAAA 需要由本脚本补。
 
-DOMAINS="github.com
-api.github.com
-codeload.github.com
-objects.githubusercontent.com
-raw.githubusercontent.com
-gist.githubusercontent.com
-media.githubusercontent.com
-avatars.githubusercontent.com
-user-images.githubusercontent.com
-private-user-images.githubusercontent.com
-camo.githubusercontent.com
-github-releases.githubusercontent.com
-github.githubassets.com
-ghcr.io
-npm.pkg.github.com
-maven.pkg.github.com
-uploads.github.com"
+suffixes=$(uci get ghproxy.main.domain 2>/dev/null)
+hosts="$suffixes api.github.com codeload.github.com raw.githubusercontent.com objects.githubusercontent.com gist.githubusercontent.com avatars.githubusercontent.com private-user-images.githubusercontent.com media.githubusercontent.com github.githubassets.com"
 
-for d in $DOMAINS; do
+for d in $hosts; do
 	# 只取 "Name:" 之后出现的 Address 行，避开 Server/Address 那两行
 	ips=$(nslookup "$d" 127.0.0.1 2>/dev/null | awk '/^Name:/{f=1;next} f && /^Address:/{sub(/^Address:[ \t]*/,"");print}')
 	for ip in $ips; do
