@@ -8,6 +8,9 @@ config_get nas_port main nas_port '40001'
 config_get lp main local_port '12345'
 config_get lp6 main local_port6 '12346'
 
+# 动作执行后清掉「当前路径」缓存，让页面立即重新探测
+rm -f /var/run/ghproxy.mode
+
 case "$1" in
 test)
 	if curl -s -o /dev/null --max-time 10 --socks5-hostname "$nas_host:$nas_port" https://api.github.com/zen; then

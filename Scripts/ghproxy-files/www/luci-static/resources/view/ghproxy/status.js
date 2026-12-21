@@ -47,10 +47,19 @@ return view.extend({
 		else
 			switchState = E('span', { 'style': 'color:#c62828;font-weight:bold' }, '规则缺失');
 
+		var modeMap = {
+			direct:  [ '直连（直连可用，未经过代理）', '#2e7d32' ],
+			proxy:   [ '经 NAS 代理（WARP）', '#1565c0' ],
+			offline: [ '直连与代理均不可用', '#c62828' ],
+			off:     [ '分流已关闭，全部直连', '#616161' ]
+		};
+		var mo = modeMap[st.mode] || [ '未知', '#616161' ];
+
 		var table = E('table', { 'class': 'table' }, [
 			row('redsocks2 进程', mark(st.running)),
 			row('本地监听', listen),
 			row('分流开关', switchState),
+			row('当前路径', E('span', { 'style': 'color:' + mo[1] + ';font-weight:bold' }, mo[0])),
 			row('NAS 代理', (st.nas || '-') + (st.autoproxy == 1 ? '（直连优先）' : '（全部走代理）')),
 			row('地址集元素', 'IPv4 ' + (st.g4 || 0) + ' 条 / IPv6 ' + (st.g6 || 0) + ' 条'),
 			row('命中包数', 'IPv4 ' + (st.pkt4 || 0) + ' / IPv6 ' + (st.pkt6 || 0)),

@@ -30,6 +30,34 @@ pkt6=$(nft list chain inet fw4 ghproxy_dstnat6 2>/dev/null | sed -n 's/.*counter
 degraded=0
 [ -f /var/run/ghproxy.down ] && degraded=1
 
-printf '{"enabled":%d,"running":%d,"port4":%d,"port6":%d,"rule4":%d,"rule6":%d,"g4":%d,"g6":%d,"pkt4":%s,"pkt6":%s,"degraded":%d,"autoproxy":%s,"nas":"%s:%s"}\n' \
+# 当前实际路径：直连优先时探测直连是否可用，不可用再看代理；结果缓存 60 秒
+MODE_CACHE=/var/run/ghproxy.mode
+now=$(date +%s)
+mode=""
+if [ -f "$MODE_CACHE" ]; then
+	cached=$(cat "$MODE_CACHE" 2>/dev/null)
+	cached_ts=${cached#*|}
+	cached_mode=${cached%%|*}
+	if [ -n "$cached_ts" ] && [ $((now - cached_ts)) -lt 60 ]; then
+		mode=$cached_mode
+	fi
+fi
+
+if [ -z "$mode" ]; then
+	if [ "$enabled" != "1" ]; then
+		mode=off
+	elif [ "$autoproxy" = "0" ]; then
+		mode=proxy
+	elif curl -s -o /dev/null --max-time 3 --noproxy '*' https://api.github.com/zen 2>/dev/null; then
+		mode=direct
+	elif curl -s -o /dev/null --max-time 6 --socks5-hostname "$nas_host:$nas_port" https://api.github.com/zen 2>/dev/null; then
+		mode=proxy
+	else
+		mode=offline
+	fi
+	echo "$mode|$now" > "$MODE_CACHE"
+fi
+
+printf '{"enabled":%d,"running":%d,"port4":%d,"port6":%d,"rule4":%d,"rule6":%d,"g4":%d,"g6":%d,"pkt4":%s,"pkt6":%s,"degraded":%d,"autoproxy":%s,"nas":"%s:%s","mode":"%s"}\n' \
 	"$enabled" "$running" "$port4" "$port6" "$rule4" "$rule6" "$g4" "$g6" \
-	"${pkt4:-0}" "${pkt6:-0}" "$degraded" "$autoproxy" "$nas_host" "$nas_port"
+	"${pkt4:-0}" "${pkt6:-0}" "$degraded" "$autoproxy" "$nas_host" "$nas_port" "$mode"
