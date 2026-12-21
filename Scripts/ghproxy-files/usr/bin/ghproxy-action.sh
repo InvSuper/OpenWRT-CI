@@ -35,6 +35,8 @@ disable)
 reload)
 	/etc/init.d/ghproxy reload
 	/etc/init.d/redsocks2 restart
+	# fw4 重建会清空地址集，这里立刻补一次，避免页面上显示 0
+	/usr/bin/ghproxy-refresh >/dev/null 2>&1
 	echo "配置已应用，服务已重启"
 	;;
 refresh)
