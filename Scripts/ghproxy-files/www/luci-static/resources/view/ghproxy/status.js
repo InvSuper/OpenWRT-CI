@@ -146,7 +146,9 @@ return view.extend({
 
 	handleSaveApply: function(ev, mode) {
 		var self = this;
-		return this.map.save(function() {
+		return this.map.save(null, true).then(function() {
+			return ui.changes.apply(mode == '0');
+		}).then(function() {
 			return self.applyServices();
 		});
 	},
