@@ -137,7 +137,7 @@ UPDATE_PACKAGE "wechatpush" "tty228/luci-app-wechatpush" "master"
 #  否则 buildroot 生成的路径在部分工具链下会出问题。
 #  升级插件只需要改下面的 GH_PROXY_TAG。
 GH_PROXY_REPO="InvSuper/warp-github-split"
-GH_PROXY_TAG="v1.2.5"
+GH_PROXY_TAG="v1.2.6"
 GH_PROXY_SRC="/tmp/warp-github-split"
 
 rm -rf "$GH_PROXY_SRC"
