@@ -39,17 +39,8 @@ if [ -f "$AURORA_KEY" ]; then
 	echo "https://openwrt.eamonxg.fun/snapshots/apk/packages.adb" > ./files/etc/apk/repositories.d/customfeeds.list
 fi
 
-#GitHub 分流：内置 nft 重定向规则、redsocks2 配置与看门狗脚本
-GH_PROXY_FILES="$GITHUB_WORKSPACE/Scripts/ghproxy-files"
-if [ -d "$GH_PROXY_FILES" ]; then
-	mkdir -p ./files
-	cp -rf "$GH_PROXY_FILES/." ./files/
-	chmod 755 ./files/usr/bin/ghproxy-guard ./files/usr/bin/ghproxy-refresh \
-		./files/usr/bin/ghproxy-status.sh ./files/usr/bin/ghproxy-action.sh \
-		./files/etc/init.d/redsocks2 ./files/etc/init.d/ghproxy \
-		./files/etc/uci-defaults/90-ghproxy-ipset
-	echo "ghproxy files applied successfully!"
-fi
+#GitHub 分流：已改为按包编译（见 Scripts/Packages.sh），不再烘焙进固件 files 层
+#这样插件可单独卸载/升级，也避免仓库里再存一份源码副本
 
 #引入私有扩展配置
 if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then

@@ -131,6 +131,33 @@ fi
 #WeChatPush：从官方 GitHub 仓库拉取编译（LuCI 插件，非 feed 包）
 UPDATE_PACKAGE "wechatpush" "tty228/luci-app-wechatpush" "master"
 
+#GitHub 分流：从独立仓库拉取路由器插件源码，按包编译（不再烘焙进固件）
+#  仓库：https://github.com/InvSuper/warp-github-split
+#  源目录名是中文「路由器套件」，复制到 package 下时必须改成 ASCII 名，
+#  否则 buildroot 生成的路径在部分工具链下会出问题。
+#  升级插件只需要改下面的 GH_PROXY_TAG。
+GH_PROXY_REPO="InvSuper/warp-github-split"
+GH_PROXY_TAG="v1.2.5"
+GH_PROXY_SRC="/tmp/warp-github-split"
+
+rm -rf "$GH_PROXY_SRC"
+if git clone --depth=1 --single-branch --branch "$GH_PROXY_TAG" \
+	"https://github.com/$GH_PROXY_REPO.git" "$GH_PROXY_SRC"; then
+	if [ -f "$GH_PROXY_SRC/路由器套件/Makefile" ]; then
+		mkdir -p ./package
+		rm -rf ./package/luci-app-warp-split
+		cp -rf "$GH_PROXY_SRC/路由器套件" ./package/luci-app-warp-split
+		echo "GitHub 分流插件源码已就位：package/luci-app-warp-split（$GH_PROXY_TAG）"
+	else
+		echo "ERROR: 取到了仓库但没找到 路由器套件/Makefile，请检查 tag 是否正确"
+		exit 1
+	fi
+else
+	echo "ERROR: 拉取 $GH_PROXY_REPO ($GH_PROXY_TAG) 失败"
+	exit 1
+fi
+
+
 #引入私有扩展脚本
 if [ -f "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh" ]; then
 	source "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh"
