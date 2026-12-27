@@ -2,6 +2,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 VIKINGYFY
 
+# 移除 rust-bindgen：上游镜像已下架其 vendor 包（403/404），
+# 现场用 cargo 重新生成的文件哈希与 Makefile 记录不一致，导致 world 构建初期即中断。
+# 本固件没有任何包需要它，直接剔除；若将来有包依赖，会在 defconfig 阶段明确报出包名。
+rm -rf ./feeds/packages/devel/rust-bindgen
+rm -rf ./package/feeds/packages/rust-bindgen
+
 #安装和更新软件包
 UPDATE_PACKAGE() {
 	local PKG_NAME=$1
